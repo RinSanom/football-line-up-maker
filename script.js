@@ -1,51 +1,291 @@
-const MAX_SUBS = 20;
+const MAX_STARTERS = 11;
+const MAX_SUBS = 12;
+const VALID_TEAM_SIZES = [6, 7, 8, 9, 11];
+const VALID_ROLES = ["GK", "DEF", "MID", "WING", "FWD", "SUB"];
 
-const FORMATIONS = {
-  "3-1-2": [
-    { x: 11.2, y: 50.0, role: "GK" },
-    { x: 28.2, y: 20.5, role: "DEF" },
-    { x: 25.4, y: 50.0, role: "DEF" },
-    { x: 28.6, y: 79.5, role: "DEF" },
-    { x: 45.0, y: 50.0, role: "MID" },
-    { x: 63.0, y: 34.0, role: "FWD" },
-    { x: 63.0, y: 68.0, role: "FWD" }
-  ],
-  "2-3-1": [
-    { x: 11.2, y: 50.0, role: "GK" },
-    { x: 27.0, y: 32.0, role: "DEF" },
-    { x: 27.0, y: 68.0, role: "DEF" },
-    { x: 48.0, y: 20.0, role: "MID" },
-    { x: 44.5, y: 50.0, role: "MID" },
-    { x: 48.0, y: 80.0, role: "MID" },
-    { x: 67.0, y: 50.0, role: "FWD" }
-  ],
-  "3-2-1": [
-    { x: 11.2, y: 50.0, role: "GK" },
-    { x: 27.5, y: 21.0, role: "DEF" },
-    { x: 24.5, y: 50.0, role: "DEF" },
-    { x: 27.5, y: 79.0, role: "DEF" },
-    { x: 47.0, y: 34.0, role: "MID" },
-    { x: 47.0, y: 66.0, role: "MID" },
-    { x: 67.0, y: 50.0, role: "FWD" }
-  ],
-  "2-2-2": [
-    { x: 11.2, y: 50.0, role: "GK" },
-    { x: 27.0, y: 32.0, role: "DEF" },
-    { x: 27.0, y: 68.0, role: "DEF" },
-    { x: 46.0, y: 30.0, role: "MID" },
-    { x: 46.0, y: 70.0, role: "MID" },
-    { x: 65.0, y: 34.0, role: "FWD" },
-    { x: 65.0, y: 66.0, role: "FWD" }
-  ],
-  "1-3-2": [
-    { x: 11.2, y: 50.0, role: "GK" },
-    { x: 26.0, y: 50.0, role: "DEF" },
-    { x: 45.0, y: 20.0, role: "MID" },
-    { x: 42.5, y: 50.0, role: "MID" },
-    { x: 45.0, y: 80.0, role: "MID" },
-    { x: 64.5, y: 34.0, role: "FWD" },
-    { x: 64.5, y: 66.0, role: "FWD" }
-  ]
+const FORMATIONS_BY_SIZE = {
+  6: {
+    "2-2-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 28.0, y: 30.0, role: "DEF" },
+      { x: 28.0, y: 70.0, role: "DEF" },
+      { x: 48.0, y: 28.0, role: "MID" },
+      { x: 48.0, y: 72.0, role: "MID" },
+      { x: 68.0, y: 50.0, role: "FWD" }
+    ],
+    "2-1-2": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 27.0, y: 30.0, role: "DEF" },
+      { x: 27.0, y: 70.0, role: "DEF" },
+      { x: 46.0, y: 50.0, role: "MID" },
+      { x: 66.0, y: 33.0, role: "FWD" },
+      { x: 66.0, y: 67.0, role: "FWD" }
+    ],
+    "1-2-2": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 26.0, y: 50.0, role: "DEF" },
+      { x: 45.0, y: 28.0, role: "MID" },
+      { x: 45.0, y: 72.0, role: "MID" },
+      { x: 66.0, y: 33.0, role: "FWD" },
+      { x: 66.0, y: 67.0, role: "FWD" }
+    ],
+    "3-1-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 28.0, y: 20.0, role: "DEF" },
+      { x: 25.0, y: 50.0, role: "DEF" },
+      { x: 28.0, y: 80.0, role: "DEF" },
+      { x: 47.0, y: 50.0, role: "MID" },
+      { x: 68.0, y: 50.0, role: "FWD" }
+    ],
+    "1-3-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 26.0, y: 50.0, role: "DEF" },
+      { x: 47.0, y: 20.0, role: "WING" },
+      { x: 44.0, y: 50.0, role: "MID" },
+      { x: 47.0, y: 80.0, role: "WING" },
+      { x: 68.0, y: 50.0, role: "FWD" }
+    ]
+  },
+
+  7: {
+    "3-1-2": [
+      { x: 11.2, y: 50.0, role: "GK" },
+      { x: 28.2, y: 20.5, role: "DEF" },
+      { x: 25.4, y: 50.0, role: "DEF" },
+      { x: 28.6, y: 79.5, role: "DEF" },
+      { x: 45.0, y: 50.0, role: "MID" },
+      { x: 63.0, y: 34.0, role: "FWD" },
+      { x: 63.0, y: 68.0, role: "FWD" }
+    ],
+    "2-3-1": [
+      { x: 11.2, y: 50.0, role: "GK" },
+      { x: 27.0, y: 32.0, role: "DEF" },
+      { x: 27.0, y: 68.0, role: "DEF" },
+      { x: 48.0, y: 20.0, role: "WING" },
+      { x: 44.5, y: 50.0, role: "MID" },
+      { x: 48.0, y: 80.0, role: "WING" },
+      { x: 67.0, y: 50.0, role: "FWD" }
+    ],
+    "3-2-1": [
+      { x: 11.2, y: 50.0, role: "GK" },
+      { x: 27.5, y: 21.0, role: "DEF" },
+      { x: 24.5, y: 50.0, role: "DEF" },
+      { x: 27.5, y: 79.0, role: "DEF" },
+      { x: 47.0, y: 34.0, role: "MID" },
+      { x: 47.0, y: 66.0, role: "MID" },
+      { x: 67.0, y: 50.0, role: "FWD" }
+    ],
+    "2-2-2": [
+      { x: 11.2, y: 50.0, role: "GK" },
+      { x: 27.0, y: 32.0, role: "DEF" },
+      { x: 27.0, y: 68.0, role: "DEF" },
+      { x: 46.0, y: 30.0, role: "MID" },
+      { x: 46.0, y: 70.0, role: "MID" },
+      { x: 65.0, y: 34.0, role: "FWD" },
+      { x: 65.0, y: 66.0, role: "FWD" }
+    ],
+    "1-3-2": [
+      { x: 11.2, y: 50.0, role: "GK" },
+      { x: 26.0, y: 50.0, role: "DEF" },
+      { x: 45.0, y: 20.0, role: "WING" },
+      { x: 42.5, y: 50.0, role: "MID" },
+      { x: 45.0, y: 80.0, role: "WING" },
+      { x: 64.5, y: 34.0, role: "FWD" },
+      { x: 64.5, y: 66.0, role: "FWD" }
+    ]
+  },
+
+  8: {
+    "3-3-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 27.0, y: 20.0, role: "DEF" },
+      { x: 24.0, y: 50.0, role: "DEF" },
+      { x: 27.0, y: 80.0, role: "DEF" },
+      { x: 48.0, y: 20.0, role: "WING" },
+      { x: 45.0, y: 50.0, role: "MID" },
+      { x: 48.0, y: 80.0, role: "WING" },
+      { x: 69.0, y: 50.0, role: "FWD" }
+    ],
+    "3-2-2": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 27.0, y: 20.0, role: "DEF" },
+      { x: 24.0, y: 50.0, role: "DEF" },
+      { x: 27.0, y: 80.0, role: "DEF" },
+      { x: 46.0, y: 34.0, role: "MID" },
+      { x: 46.0, y: 66.0, role: "MID" },
+      { x: 67.0, y: 34.0, role: "FWD" },
+      { x: 67.0, y: 66.0, role: "FWD" }
+    ],
+    "2-3-2": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 26.0, y: 32.0, role: "DEF" },
+      { x: 26.0, y: 68.0, role: "DEF" },
+      { x: 47.0, y: 20.0, role: "WING" },
+      { x: 43.5, y: 50.0, role: "MID" },
+      { x: 47.0, y: 80.0, role: "WING" },
+      { x: 67.0, y: 34.0, role: "FWD" },
+      { x: 67.0, y: 66.0, role: "FWD" }
+    ],
+    "2-4-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 26.0, y: 33.0, role: "DEF" },
+      { x: 26.0, y: 67.0, role: "DEF" },
+      { x: 49.0, y: 16.0, role: "WING" },
+      { x: 45.0, y: 39.0, role: "MID" },
+      { x: 45.0, y: 61.0, role: "MID" },
+      { x: 49.0, y: 84.0, role: "WING" },
+      { x: 70.0, y: 50.0, role: "FWD" }
+    ],
+    "4-2-1": [
+      { x: 11.0, y: 50.0, role: "GK" },
+      { x: 28.5, y: 16.0, role: "DEF" },
+      { x: 24.5, y: 38.0, role: "DEF" },
+      { x: 24.5, y: 62.0, role: "DEF" },
+      { x: 28.5, y: 84.0, role: "DEF" },
+      { x: 48.0, y: 35.0, role: "MID" },
+      { x: 48.0, y: 65.0, role: "MID" },
+      { x: 69.0, y: 50.0, role: "FWD" }
+    ]
+  },
+
+  9: {
+    "3-3-2": [
+      { x: 10.8, y: 50.0, role: "GK" },
+      { x: 27.0, y: 20.0, role: "DEF" },
+      { x: 24.0, y: 50.0, role: "DEF" },
+      { x: 27.0, y: 80.0, role: "DEF" },
+      { x: 47.0, y: 20.0, role: "WING" },
+      { x: 44.0, y: 50.0, role: "MID" },
+      { x: 47.0, y: 80.0, role: "WING" },
+      { x: 68.0, y: 35.0, role: "FWD" },
+      { x: 68.0, y: 65.0, role: "FWD" }
+    ],
+    "3-4-1": [
+      { x: 10.8, y: 50.0, role: "GK" },
+      { x: 27.0, y: 21.0, role: "DEF" },
+      { x: 24.0, y: 50.0, role: "DEF" },
+      { x: 27.0, y: 79.0, role: "DEF" },
+      { x: 49.0, y: 16.0, role: "WING" },
+      { x: 45.0, y: 39.0, role: "MID" },
+      { x: 45.0, y: 61.0, role: "MID" },
+      { x: 49.0, y: 84.0, role: "WING" },
+      { x: 70.0, y: 50.0, role: "FWD" }
+    ],
+    "4-3-1": [
+      { x: 10.8, y: 50.0, role: "GK" },
+      { x: 28.0, y: 16.0, role: "DEF" },
+      { x: 24.0, y: 38.0, role: "DEF" },
+      { x: 24.0, y: 62.0, role: "DEF" },
+      { x: 28.0, y: 84.0, role: "DEF" },
+      { x: 48.0, y: 22.0, role: "WING" },
+      { x: 45.0, y: 50.0, role: "MID" },
+      { x: 48.0, y: 78.0, role: "WING" },
+      { x: 70.0, y: 50.0, role: "FWD" }
+    ],
+    "2-4-2": [
+      { x: 10.8, y: 50.0, role: "GK" },
+      { x: 25.5, y: 33.0, role: "DEF" },
+      { x: 25.5, y: 67.0, role: "DEF" },
+      { x: 47.0, y: 16.0, role: "WING" },
+      { x: 44.0, y: 39.0, role: "MID" },
+      { x: 44.0, y: 61.0, role: "MID" },
+      { x: 47.0, y: 84.0, role: "WING" },
+      { x: 68.0, y: 35.0, role: "FWD" },
+      { x: 68.0, y: 65.0, role: "FWD" }
+    ],
+    "3-2-3": [
+      { x: 10.8, y: 50.0, role: "GK" },
+      { x: 27.0, y: 21.0, role: "DEF" },
+      { x: 24.0, y: 50.0, role: "DEF" },
+      { x: 27.0, y: 79.0, role: "DEF" },
+      { x: 45.0, y: 35.0, role: "MID" },
+      { x: 45.0, y: 65.0, role: "MID" },
+      { x: 66.0, y: 20.0, role: "WING" },
+      { x: 70.0, y: 50.0, role: "FWD" },
+      { x: 66.0, y: 80.0, role: "WING" }
+    ]
+  },
+
+  11: {
+    "4-3-3": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 27.0, y: 15.0, role: "DEF" },
+      { x: 23.5, y: 38.0, role: "DEF" },
+      { x: 23.5, y: 62.0, role: "DEF" },
+      { x: 27.0, y: 85.0, role: "DEF" },
+      { x: 46.0, y: 26.0, role: "MID" },
+      { x: 42.0, y: 50.0, role: "MID" },
+      { x: 46.0, y: 74.0, role: "MID" },
+      { x: 66.0, y: 18.0, role: "WING" },
+      { x: 71.0, y: 50.0, role: "FWD" },
+      { x: 66.0, y: 82.0, role: "WING" }
+    ],
+    "4-4-2": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 27.0, y: 15.0, role: "DEF" },
+      { x: 23.5, y: 38.0, role: "DEF" },
+      { x: 23.5, y: 62.0, role: "DEF" },
+      { x: 27.0, y: 85.0, role: "DEF" },
+      { x: 48.0, y: 15.0, role: "WING" },
+      { x: 44.5, y: 38.0, role: "MID" },
+      { x: 44.5, y: 62.0, role: "MID" },
+      { x: 48.0, y: 85.0, role: "WING" },
+      { x: 69.0, y: 36.0, role: "FWD" },
+      { x: 69.0, y: 64.0, role: "FWD" }
+    ],
+    "4-2-3-1": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 26.5, y: 15.0, role: "DEF" },
+      { x: 23.0, y: 38.0, role: "DEF" },
+      { x: 23.0, y: 62.0, role: "DEF" },
+      { x: 26.5, y: 85.0, role: "DEF" },
+      { x: 40.5, y: 36.0, role: "MID" },
+      { x: 40.5, y: 64.0, role: "MID" },
+      { x: 56.5, y: 18.0, role: "WING" },
+      { x: 55.0, y: 50.0, role: "MID" },
+      { x: 56.5, y: 82.0, role: "WING" },
+      { x: 72.5, y: 50.0, role: "FWD" }
+    ],
+    "3-5-2": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 24.5, y: 23.0, role: "DEF" },
+      { x: 22.0, y: 50.0, role: "DEF" },
+      { x: 24.5, y: 77.0, role: "DEF" },
+      { x: 47.5, y: 14.0, role: "WING" },
+      { x: 45.0, y: 33.0, role: "MID" },
+      { x: 41.0, y: 50.0, role: "MID" },
+      { x: 45.0, y: 67.0, role: "MID" },
+      { x: 47.5, y: 86.0, role: "WING" },
+      { x: 69.0, y: 36.0, role: "FWD" },
+      { x: 69.0, y: 64.0, role: "FWD" }
+    ],
+    "3-4-3": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 24.5, y: 23.0, role: "DEF" },
+      { x: 22.0, y: 50.0, role: "DEF" },
+      { x: 24.5, y: 77.0, role: "DEF" },
+      { x: 46.5, y: 15.0, role: "WING" },
+      { x: 44.0, y: 38.0, role: "MID" },
+      { x: 44.0, y: 62.0, role: "MID" },
+      { x: 46.5, y: 85.0, role: "WING" },
+      { x: 66.0, y: 20.0, role: "WING" },
+      { x: 71.0, y: 50.0, role: "FWD" },
+      { x: 66.0, y: 80.0, role: "WING" }
+    ],
+    "5-3-2": [
+      { x: 10.2, y: 50.0, role: "GK" },
+      { x: 29.0, y: 13.0, role: "DEF" },
+      { x: 24.5, y: 31.0, role: "DEF" },
+      { x: 22.0, y: 50.0, role: "DEF" },
+      { x: 24.5, y: 69.0, role: "DEF" },
+      { x: 29.0, y: 87.0, role: "DEF" },
+      { x: 46.0, y: 26.0, role: "MID" },
+      { x: 43.0, y: 50.0, role: "MID" },
+      { x: 46.0, y: 74.0, role: "MID" },
+      { x: 69.0, y: 36.0, role: "FWD" },
+      { x: 69.0, y: 64.0, role: "FWD" }
+    ]
+  }
 };
 
 const KIT_COLORS = {
@@ -68,6 +308,7 @@ const MQTT_BROKERS = [
 
 function createDefaultState() {
   return {
+    teamSize: 7,
     formation: "3-1-2",
     isCustom: true,
     formationUpdatedAt: 0,
@@ -81,7 +322,12 @@ function createDefaultState() {
       { name: "Nom", number: 7, role: "DEF", x: 28.6, y: 80.5, updatedAt: 0 },
       { name: "Chan", number: 17, role: "MID", x: 45.0, y: 52.5, updatedAt: 0 },
       { name: "Makara", number: 11, role: "FWD", x: 63.0, y: 34.0, updatedAt: 0 },
-      { name: "Bora", number: 9, role: "FWD", x: 63.0, y: 68.0, updatedAt: 0 }
+      { name: "Bora", number: 9, role: "FWD", x: 63.0, y: 68.0, updatedAt: 0 },
+      // Extra starter slots for 8, 9, and 11-a-side
+      { name: "Dara", number: 8, role: "MID", x: 46.0, y: 26.0, updatedAt: 0 },
+      { name: "Sokha", number: 6, role: "DEF", x: 27.0, y: 85.0, updatedAt: 0 },
+      { name: "Rith", number: 10, role: "FWD", x: 71.0, y: 50.0, updatedAt: 0 },
+      { name: "Vannak", number: 3, role: "WING", x: 66.0, y: 82.0, updatedAt: 0 }
     ],
     subs: [
       { id: "sub-1", name: "Kelleher", number: 62, role: "GK", updatedAt: 0 },
@@ -118,6 +364,14 @@ const startersLayer = document.getElementById("starters-layer");
 const benchListEl = document.getElementById("bench-list");
 const benchCountEl = document.getElementById("bench-count");
 const addSubBtn = document.getElementById("add-sub-btn");
+const addSubForm = document.getElementById("add-sub-form");
+const newSubNameInput = document.getElementById("new-sub-name");
+const newSubNumberInput = document.getElementById("new-sub-number");
+const newSubRoleSelect = document.getElementById("new-sub-role");
+const cancelSubBtn = document.getElementById("cancel-sub-btn");
+
+const teamSizeTabsEl = document.getElementById("team-size-tabs");
+const formationLabel = document.getElementById("formation-label");
 const formationSelect = document.getElementById("formation-select");
 const selectedPlayerSelect = document.getElementById("selected-player-select");
 const playerNameLabel = document.getElementById("player-name-label");
@@ -125,6 +379,7 @@ const playerNameInput = document.getElementById("player-name-input");
 const jerseyNumberInput = document.getElementById("jersey-number-input");
 const numDecBtn = document.getElementById("num-dec-btn");
 const numIncBtn = document.getElementById("num-inc-btn");
+const playerRoleSelect = document.getElementById("player-role-select");
 const kitColorSelect = document.getElementById("kit-color-select");
 const resetShapeBtn = document.getElementById("reset-shape-btn");
 
@@ -136,8 +391,20 @@ const shareLinkBtn = document.getElementById("share-link-btn");
 const shareLinkTextEl = document.getElementById("share-link-text");
 
 // =========================================
-// Room ID & Local Storage Helpers
+// Helpers & State Normalization
 // =========================================
+function clamp(val, min, max) {
+  return Math.max(min, Math.min(max, val));
+}
+
+function getFormationsForSize(size) {
+  return FORMATIONS_BY_SIZE[size] || FORMATIONS_BY_SIZE[7];
+}
+
+function getDefaultFormationKey(size) {
+  return Object.keys(getFormationsForSize(size))[0];
+}
+
 function sanitizeRoomId(raw) {
   return String(raw || "")
     .trim()
@@ -180,35 +447,57 @@ function updateUrlRoomParam(code) {
 }
 
 function storageKeyForRoom(code) {
-  return `lineup7_v3_${code}`;
+  return `lineup7_v4_${code}`;
+}
+
+function normalizeRole(role, fallback = "MID") {
+  const upper = String(role || "").toUpperCase();
+  return VALID_ROLES.includes(upper) ? upper : fallback;
 }
 
 function normalizeState(raw) {
   const fallback = createDefaultState();
-  if (!raw || !Array.isArray(raw.starters) || raw.starters.length !== 7) {
+  if (!raw || !Array.isArray(raw.starters) || raw.starters.length === 0) {
     return fallback;
   }
+
+  const teamSize = VALID_TEAM_SIZES.includes(Number(raw.teamSize))
+    ? Number(raw.teamSize)
+    : 7;
+  const sizeFormations = getFormationsForSize(teamSize);
+  const formation = sizeFormations[raw.formation]
+    ? raw.formation
+    : getDefaultFormationKey(teamSize);
+
+  const normalizedStarters = [];
+  for (let i = 0; i < MAX_STARTERS; i++) {
+    const src = raw.starters[i] || fallback.starters[i];
+    const fb = fallback.starters[i];
+    normalizedStarters.push({
+      name: String(src.name || fb.name),
+      number: clamp(Number(src.number) || fb.number, 1, 99),
+      role: normalizeRole(src.role, fb.role),
+      x: clamp(Number(src.x) || fb.x, 5.5, 94.5),
+      y: clamp(Number(src.y) || fb.y, 8.5, 91.5),
+      updatedAt: Number(src.updatedAt) || 0
+    });
+  }
+
   return {
-    formation: FORMATIONS[raw.formation] ? raw.formation : fallback.formation,
+    teamSize,
+    formation,
     isCustom: Boolean(raw.isCustom),
     formationUpdatedAt: Number(raw.formationUpdatedAt) || 0,
     kitName: KIT_COLORS[raw.kitName] ? raw.kitName : fallback.kitName,
     kitUpdatedAt: Number(raw.kitUpdatedAt) || 0,
     subsListUpdatedAt: Number(raw.subsListUpdatedAt) || 0,
-    starters: raw.starters.map((p, i) => ({
-      name: String(p.name || fallback.starters[i].name),
-      number: clamp(Number(p.number) || fallback.starters[i].number, 1, 99),
-      role: String(p.role || fallback.starters[i].role),
-      x: clamp(Number(p.x) || fallback.starters[i].x, 5.5, 94.5),
-      y: clamp(Number(p.y) || fallback.starters[i].y, 8.5, 91.5),
-      updatedAt: Number(p.updatedAt) || 0
-    })),
+    starters: normalizedStarters,
     subs: Array.isArray(raw.subs)
       ? raw.subs.slice(0, MAX_SUBS).map((s, i) => ({
           id: String(s.id || `sub-${i + 1}-${Math.random().toString(36).slice(2, 6)}`),
           name: String(s.name || `Sub ${i + 1}`),
           number: clamp(Number(s.number) || 12 + i, 1, 99),
-          role: String(s.role || "SUB"),
+          role: normalizeRole(s.role, "SUB"),
           updatedAt: Number(s.updatedAt) || 0
         }))
       : fallback.subs
@@ -217,7 +506,9 @@ function normalizeState(raw) {
 
 function loadLocalState(code) {
   try {
-    const saved = localStorage.getItem(storageKeyForRoom(code));
+    const saved =
+      localStorage.getItem(storageKeyForRoom(code)) ||
+      localStorage.getItem(`lineup7_v3_${code}`);
     if (saved) {
       return normalizeState(JSON.parse(saved));
     }
@@ -250,6 +541,17 @@ function getStateMaxTimestamp(s) {
   return maxTs;
 }
 
+function clampSelectionToActiveSquad() {
+  if (activeStarterIndex >= state.teamSize) {
+    activeStarterIndex = state.teamSize - 1;
+  }
+  if (selected.type === "starter" && selected.index >= state.teamSize) {
+    selected.index = activeStarterIndex;
+  } else if (selected.type === "sub" && selected.index >= state.subs.length) {
+    selected = { type: "starter", index: activeStarterIndex };
+  }
+}
+
 // =========================================
 // Per-Player Conflict-Free State Merging
 // =========================================
@@ -259,8 +561,9 @@ function mergeRemoteSnapshot(remoteRaw) {
   let localHasNewerData = false;
   const changedStarterIndices = [];
 
-  // 1. Formation & custom shape timestamp
+  // 1. Team size, formation & custom shape timestamp
   if (remote.formationUpdatedAt > state.formationUpdatedAt) {
+    state.teamSize = remote.teamSize;
     state.formation = remote.formation;
     state.isCustom = remote.isCustom;
     state.formationUpdatedAt = remote.formationUpdatedAt;
@@ -278,27 +581,30 @@ function mergeRemoteSnapshot(remoteRaw) {
     localHasNewerData = true;
   }
 
-  // 3. Starters (merge each of the 7 slots independently by updatedAt!)
-  for (let i = 0; i < 7; i++) {
+  // 3. Starters (merge each of the 11 starter slots independently by updatedAt)
+  const activeTemplate = getFormationsForSize(state.teamSize)[state.formation];
+  for (let i = 0; i < MAX_STARTERS; i++) {
     if (draggingStarterIndex === i) continue;
     const locP = state.starters[i];
     const remP = remote.starters[i];
     if (remP.updatedAt > locP.updatedAt) {
       state.starters[i] = structuredClone(remP);
-      if (remP.updatedAt > state.formationUpdatedAt) {
-        const tmpl = FORMATIONS[state.formation][i];
+      if (i < state.teamSize && remP.updatedAt > state.formationUpdatedAt && activeTemplate[i]) {
+        const tmpl = activeTemplate[i];
         if (Math.abs(remP.x - tmpl.x) > 0.2 || Math.abs(remP.y - tmpl.y) > 0.2) {
           state.isCustom = true;
         }
       }
       changedLocally = true;
-      changedStarterIndices.push(i);
+      if (i < state.teamSize) {
+        changedStarterIndices.push(i);
+      }
     } else if (locP.updatedAt > remP.updatedAt) {
       localHasNewerData = true;
     }
   }
 
-  // 4. Substitutes list structure + individual sub edits
+  // 4. Substitutes list + individual sub edits
   if (remote.subsListUpdatedAt > state.subsListUpdatedAt) {
     const localSubMap = new Map(state.subs.map((s) => [s.id, s]));
     state.subs = remote.subs.map((remS) => {
@@ -326,9 +632,7 @@ function mergeRemoteSnapshot(remoteRaw) {
     localHasNewerData = true;
   }
 
-  if (selected.type === "sub" && selected.index >= state.subs.length) {
-    selected = { type: "starter", index: activeStarterIndex };
-  }
+  clampSelectionToActiveSquad();
 
   if (changedLocally) {
     saveLocalState();
@@ -346,7 +650,7 @@ function applyRemotePatch(msg) {
 
   if (msg.kind === "starter") {
     const idx = msg.index;
-    if (typeof idx !== "number" || idx < 0 || idx >= 7) return;
+    if (typeof idx !== "number" || idx < 0 || idx >= MAX_STARTERS) return;
     if (draggingStarterIndex === idx) return;
 
     const incoming = msg.player;
@@ -355,7 +659,7 @@ function applyRemotePatch(msg) {
     state.starters[idx] = {
       name: String(incoming.name || "Player"),
       number: clamp(Number(incoming.number) || 1, 1, 99),
-      role: String(incoming.role || state.starters[idx].role),
+      role: normalizeRole(incoming.role, state.starters[idx].role),
       x: clamp(Number(incoming.x) || 50, 5.5, 94.5),
       y: clamp(Number(incoming.y) || 50, 8.5, 91.5),
       updatedAt: Number(incoming.updatedAt) || Date.now()
@@ -367,7 +671,9 @@ function applyRemotePatch(msg) {
 
     saveLocalState();
     renderAll(true);
-    flashRemoteStarter(idx);
+    if (idx < state.teamSize) {
+      flashRemoteStarter(idx);
+    }
   } else if (msg.kind === "sub_edit" && msg.sub) {
     const targetIdx = state.subs.findIndex((s) => s.id === msg.sub.id);
     if (targetIdx === -1) return;
@@ -377,7 +683,7 @@ function applyRemotePatch(msg) {
       id: state.subs[targetIdx].id,
       name: String(msg.sub.name || "Player"),
       number: clamp(Number(msg.sub.number) || 12, 1, 99),
-      role: String(msg.sub.role || "SUB"),
+      role: normalizeRole(msg.sub.role, "SUB"),
       updatedAt: Number(msg.sub.updatedAt) || Date.now()
     };
 
@@ -408,7 +714,7 @@ function flashRemoteStarter(idx) {
 // Real-Time Transport (Local Tabs + MQTT WSS)
 // =========================================
 function mqttTopics(code) {
-  const base = `fl7_sync_v3/${code}`;
+  const base = `fl7_sync_v4/${code}`;
   return {
     snapshot: `${base}/snapshot`,
     patch: `${base}/patch`,
@@ -417,7 +723,6 @@ function mqttTopics(code) {
 }
 
 function broadcastMessage(payload, { retainSnapshot = false } = {}) {
-  // 1. Same-browser instant sync via BroadcastChannel
   if (broadcastChan) {
     try {
       broadcastChan.postMessage(payload);
@@ -426,7 +731,6 @@ function broadcastMessage(payload, { retainSnapshot = false } = {}) {
     }
   }
 
-  // 2. Cross-device internet sync via MQTT over WSS
   if (mqttClient && isMqttConnected) {
     const topics = mqttTopics(roomId);
     const serialized = JSON.stringify(payload);
@@ -564,7 +868,7 @@ async function connectMqttRoom() {
   const topics = mqttTopics(roomId);
   const currentRoom = roomId;
 
-  let failTimer = setTimeout(() => {
+  const failTimer = setTimeout(() => {
     if (!isMqttConnected && roomId === currentRoom) {
       brokerIdx = (brokerIdx + 1) % MQTT_BROKERS.length;
       connectMqttRoom();
@@ -785,16 +1089,9 @@ shareLinkBtn.addEventListener("click", async () => {
 // =========================================
 // Rendering (Non-Destructive Pitch Updates)
 // =========================================
-function clamp(val, min, max) {
-  return Math.max(min, Math.min(max, val));
-}
-
 function getSelectedPlayer() {
+  clampSelectionToActiveSquad();
   if (selected.type === "sub") {
-    if (selected.index >= state.subs.length) {
-      selected = { type: "starter", index: activeStarterIndex };
-      return state.starters[activeStarterIndex];
-    }
     return state.subs[selected.index];
   }
   return state.starters[selected.index];
@@ -819,8 +1116,20 @@ function renderKitOptions() {
   kitColorSelect.value = state.kitName;
 }
 
+function renderTeamSizeTabs() {
+  pitchEl.dataset.teamSize = String(state.teamSize);
+  formationLabel.textContent = `Formation (${state.teamSize}-a-side)`;
+
+  const buttons = teamSizeTabsEl.querySelectorAll(".size-tab");
+  buttons.forEach((btn) => {
+    const size = Number(btn.dataset.size);
+    btn.classList.toggle("active", size === state.teamSize);
+  });
+}
+
 function renderFormationOptions() {
-  formationSelect.innerHTML = Object.keys(FORMATIONS)
+  const sizeFormations = getFormationsForSize(state.teamSize);
+  formationSelect.innerHTML = Object.keys(sizeFormations)
     .map((key) => {
       const isCurrent = key === state.formation;
       const label = isCurrent && state.isCustom ? `${key} (Custom)` : key;
@@ -830,7 +1139,8 @@ function renderFormationOptions() {
 }
 
 function renderSelectedPlayerOptions() {
-  const starterOpts = state.starters
+  const activeStarters = state.starters.slice(0, state.teamSize);
+  const starterOpts = activeStarters
     .map((p, i) => {
       const val = `starter:${i}`;
       const isSel = selected.type === "starter" && selected.index === i;
@@ -847,7 +1157,7 @@ function renderSelectedPlayerOptions() {
     .join("");
 
   selectedPlayerSelect.innerHTML =
-    `<optgroup label="On Pitch">${starterOpts}</optgroup>` +
+    `<optgroup label="On Pitch (${state.teamSize})">${starterOpts}</optgroup>` +
     (state.subs.length ? `<optgroup label="Substitutes">${subOpts}</optgroup>` : "");
 }
 
@@ -861,12 +1171,15 @@ function syncEditorInputs(skipActiveElement = false) {
   if (!skipActiveElement || document.activeElement !== jerseyNumberInput) {
     jerseyNumberInput.value = player.number;
   }
+  if (!skipActiveElement || document.activeElement !== playerRoleSelect) {
+    playerRoleSelect.value = normalizeRole(player.role, "MID");
+  }
 }
 
 function ensurePitchNodesCreated() {
-  if (startersLayer.children.length === 7) return;
+  if (startersLayer.children.length === MAX_STARTERS) return;
   startersLayer.innerHTML = "";
-  for (let idx = 0; idx < 7; idx++) {
+  for (let idx = 0; idx < MAX_STARTERS; idx++) {
     const node = document.createElement("div");
     node.className = "player-node";
     node.dataset.index = String(idx);
@@ -883,8 +1196,13 @@ function renderPitch() {
   ensurePitchNodesCreated();
   const nodes = startersLayer.children;
 
-  state.starters.forEach((player, idx) => {
+  for (let idx = 0; idx < MAX_STARTERS; idx++) {
     const node = nodes[idx];
+    const isActiveOnPitch = idx < state.teamSize;
+    node.classList.toggle("hidden", !isActiveOnPitch);
+    if (!isActiveOnPitch) continue;
+
+    const player = state.starters[idx];
     const isSelected = selected.type === "starter" && selected.index === idx;
 
     node.classList.toggle("is-gk", player.role === "GK");
@@ -903,12 +1221,15 @@ function renderPitch() {
     if (pillEl.textContent !== player.name) {
       pillEl.textContent = player.name;
     }
-  });
+  }
 }
 
 function renderBench() {
   benchCountEl.textContent = `${state.subs.length} / ${MAX_SUBS}`;
   addSubBtn.disabled = state.subs.length >= MAX_SUBS;
+  if (state.subs.length >= MAX_SUBS) {
+    addSubForm.classList.add("hidden");
+  }
 
   benchListEl.innerHTML = "";
   if (state.subs.length === 0) {
@@ -916,6 +1237,7 @@ function renderBench() {
     return;
   }
 
+  clampSelectionToActiveSquad();
   const targetStarter = state.starters[activeStarterIndex];
 
   state.subs.forEach((sub, idx) => {
@@ -967,7 +1289,9 @@ function renderBench() {
 }
 
 function renderAll(skipActiveInput = false) {
+  clampSelectionToActiveSquad();
   applyKitTheme();
+  renderTeamSizeTabs();
   renderFormationOptions();
   renderSelectedPlayerOptions();
   syncEditorInputs(skipActiveInput);
@@ -1004,6 +1328,7 @@ function attachPlayerPointerHandlers(node, idx) {
 
   node.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (idx >= state.teamSize) return;
     e.stopPropagation();
 
     pointerId = e.pointerId;
@@ -1064,7 +1389,6 @@ function attachPlayerPointerHandlers(node, idx) {
   node.addEventListener("pointercancel", finishDrag);
 }
 
-// Clicking or dragging on empty pitch space moves the currently selected pitch player
 let pitchPointerId = null;
 
 pitchEl.addEventListener("pointerdown", (e) => {
@@ -1074,7 +1398,7 @@ pitchEl.addEventListener("pointerdown", (e) => {
   pitchPointerId = e.pointerId;
   pitchEl.setPointerCapture(pitchPointerId);
 
-  if (selected.type !== "starter") {
+  if (selected.type !== "starter" || selected.index >= state.teamSize) {
     selected = { type: "starter", index: activeStarterIndex };
   }
 
@@ -1137,7 +1461,7 @@ pitchEl.addEventListener("pointercancel", finishPitchMove);
 document.addEventListener("keydown", (e) => {
   const tag = document.activeElement ? document.activeElement.tagName : "";
   if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if (selected.type !== "starter") return;
+  if (selected.type !== "starter" || selected.index >= state.teamSize) return;
 
   const step = e.shiftKey ? 4 : 1.5;
   let dx = 0;
@@ -1162,10 +1486,66 @@ document.addEventListener("keydown", (e) => {
 });
 
 // =========================================
-// Bench & Bottom Controls
+// Substitutes Bench (Add with Role, Sub In, Remove)
 // =========================================
+function getNextAvailableNumber() {
+  const usedNums = new Set([
+    ...state.starters.slice(0, state.teamSize).map((p) => p.number),
+    ...state.subs.map((p) => p.number)
+  ]);
+  let nextNum = 12;
+  while (usedNums.has(nextNum) && nextNum < 99) {
+    nextNum++;
+  }
+  return nextNum;
+}
+
+addSubBtn.addEventListener("click", () => {
+  if (state.subs.length >= MAX_SUBS) return;
+  const isHidden = addSubForm.classList.contains("hidden");
+  if (isHidden) {
+    newSubNameInput.value = "";
+    newSubNumberInput.value = String(getNextAvailableNumber());
+    addSubForm.classList.remove("hidden");
+    newSubNameInput.focus();
+  } else {
+    addSubForm.classList.add("hidden");
+  }
+});
+
+cancelSubBtn.addEventListener("click", () => {
+  addSubForm.classList.add("hidden");
+});
+
+addSubForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (state.subs.length >= MAX_SUBS) return;
+
+  const now = Date.now();
+  const subNumberLabel = state.subs.length + 1;
+  const nameVal = newSubNameInput.value.trim() || `Sub ${subNumberLabel}`;
+  const numVal = clamp(parseInt(newSubNumberInput.value, 10) || getNextAvailableNumber(), 1, 99);
+  const roleVal = normalizeRole(newSubRoleSelect.value, "SUB");
+
+  state.subs.push({
+    id: `sub-${now.toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
+    name: nameVal,
+    number: numVal,
+    role: roleVal,
+    updatedAt: now
+  });
+  state.subsListUpdatedAt = now;
+
+  addSubForm.classList.add("hidden");
+  selected = { type: "sub", index: state.subs.length - 1 };
+
+  renderAll();
+  broadcastFullChange();
+});
+
 function subInPlayer(subIdx) {
   const now = Date.now();
+  clampSelectionToActiveSquad();
   const starterIdx = activeStarterIndex;
   const outgoing = state.starters[starterIdx];
   const incoming = state.subs[subIdx];
@@ -1210,64 +1590,59 @@ function removeSub(subIdx) {
   broadcastFullChange();
 }
 
-addSubBtn.addEventListener("click", () => {
-  if (state.subs.length >= MAX_SUBS) return;
+// =========================================
+// Team Size (6, 7, 8, 9, 11) & Formation Controls
+// =========================================
+function applyFormationCoordinates(teamSize, formationKey) {
   const now = Date.now();
-  const usedNums = new Set([
-    ...state.starters.map((p) => p.number),
-    ...state.subs.map((p) => p.number)
-  ]);
-  let nextNum = 12;
-  while (usedNums.has(nextNum) && nextNum < 99) {
-    nextNum++;
+  const sizeFormations = getFormationsForSize(teamSize);
+  const template = sizeFormations[formationKey] || sizeFormations[getDefaultFormationKey(teamSize)];
+
+  for (let idx = 0; idx < teamSize; idx++) {
+    state.starters[idx].x = template[idx].x;
+    state.starters[idx].y = template[idx].y;
+    state.starters[idx].role = template[idx].role;
+    state.starters[idx].updatedAt = now;
   }
 
-  const subNumberLabel = state.subs.length + 1;
-  state.subs.push({
-    id: `sub-${now.toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
-    name: `Sub ${subNumberLabel}`,
-    number: nextNum,
-    role: "SUB",
-    updatedAt: now
-  });
-  state.subsListUpdatedAt = now;
-
-  selected = { type: "sub", index: state.subs.length - 1 };
-  renderAll();
-  broadcastFullChange();
-
-  playerNameInput.focus();
-  playerNameInput.select();
-});
-
-function applyFormationCoordinates(formationKey) {
-  const now = Date.now();
-  const template = FORMATIONS[formationKey];
-  state.starters.forEach((player, idx) => {
-    player.x = template[idx].x;
-    player.y = template[idx].y;
-    player.role = template[idx].role;
-    player.updatedAt = now;
-  });
+  state.teamSize = teamSize;
+  state.formation = formationKey;
   state.isCustom = false;
   state.formationUpdatedAt = now;
+  clampSelectionToActiveSquad();
 }
+
+teamSizeTabsEl.addEventListener("click", (e) => {
+  const btn = e.target.closest(".size-tab");
+  if (!btn) return;
+  const newSize = Number(btn.dataset.size);
+  if (!VALID_TEAM_SIZES.includes(newSize) || newSize === state.teamSize) return;
+
+  const defaultFormation = getDefaultFormationKey(newSize);
+  applyFormationCoordinates(newSize, defaultFormation);
+  renderAll();
+  broadcastFullChange();
+});
 
 formationSelect.addEventListener("change", (e) => {
   const newFormation = e.target.value;
-  if (!FORMATIONS[newFormation]) return;
-  state.formation = newFormation;
-  applyFormationCoordinates(newFormation);
+  const sizeFormations = getFormationsForSize(state.teamSize);
+  if (!sizeFormations[newFormation]) return;
+
+  applyFormationCoordinates(state.teamSize, newFormation);
   renderAll();
   broadcastFullChange();
 });
 
 resetShapeBtn.addEventListener("click", () => {
-  applyFormationCoordinates(state.formation);
+  applyFormationCoordinates(state.teamSize, state.formation);
   renderAll();
   broadcastFullChange();
 });
 
+// =========================================
+// Selected Player Editor (Name, Number, Role, Kit)
+// =========================================
 selectedPlayerSelect.addEventListener("change", (e) => {
   const [type, rawIdx] = e.target.value.split(":");
   const index = parseInt(rawIdx, 10);
@@ -1339,6 +1714,19 @@ numDecBtn.addEventListener("click", () => {
 numIncBtn.addEventListener("click", () => {
   const player = getSelectedPlayer();
   setJerseyNumber(player.number + 1, false);
+});
+
+playerRoleSelect.addEventListener("change", (e) => {
+  const player = getSelectedPlayer();
+  player.role = normalizeRole(e.target.value, player.role);
+  player.updatedAt = Date.now();
+  renderAll(true);
+
+  if (selected.type === "starter") {
+    broadcastStarterChange(selected.index);
+  } else {
+    broadcastSubEdit(selected.index);
+  }
 });
 
 kitColorSelect.addEventListener("change", (e) => {

@@ -88,7 +88,7 @@
         <div class="bench-header">
           <div class="bench-title-wrap">
             <h2 class="bench-title">SUBSTITUTES BENCH</h2>
-            <span id="bench-count" class="bench-badge">6 / 6</span>
+            <span id="bench-count" class="bench-badge">6 / 12</span>
           </div>
           <button type="button" id="add-sub-btn" class="btn-pill btn-add-sub">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -101,14 +101,58 @@
           </button>
         </div>
 
+        <!-- Inline Add Substitute Form (Name, Number, Role) -->
+        <form id="add-sub-form" class="add-sub-form hidden">
+          <div class="add-sub-field add-sub-name-field">
+            <label for="new-sub-name">Sub name</label>
+            <input type="text" id="new-sub-name" placeholder="e.g. Salah" maxlength="20" autocomplete="off" />
+          </div>
+          <div class="add-sub-field add-sub-num-field">
+            <label for="new-sub-number">No.</label>
+            <input type="number" id="new-sub-number" min="1" max="99" value="15" />
+          </div>
+          <div class="add-sub-field add-sub-role-field">
+            <label for="new-sub-role">Role</label>
+            <div class="select-wrap">
+              <select id="new-sub-role">
+                <option value="GK">GK</option>
+                <option value="DEF">DEF</option>
+                <option value="MID" selected>MID</option>
+                <option value="WING">WING</option>
+                <option value="FWD">FWD</option>
+                <option value="SUB">SUB</option>
+              </select>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+          </div>
+          <div class="add-sub-actions">
+            <button type="submit" class="btn-pill btn-confirm-sub">Add</button>
+            <button type="button" id="cancel-sub-btn" class="btn-pill btn-cancel-sub">Cancel</button>
+          </div>
+        </form>
+
         <div id="bench-list" class="bench-list"></div>
       </section>
 
       <!-- Editor & Formation Controls Section -->
       <section class="controls-section">
+        <!-- Team Size Selector: 6, 7, 8, 9, 11 Players -->
+        <div class="team-size-group">
+          <span class="field-label">Players on pitch</span>
+          <div id="team-size-tabs" class="team-size-tabs" role="group" aria-label="Players on pitch">
+            <button type="button" class="size-tab" data-size="6">6-a-side</button>
+            <button type="button" class="size-tab active" data-size="7">7-a-side</button>
+            <button type="button" class="size-tab" data-size="8">8-a-side</button>
+            <button type="button" class="size-tab" data-size="9">9-a-side</button>
+            <button type="button" class="size-tab" data-size="11">11-a-side</button>
+          </div>
+        </div>
+
         <div class="controls-grid">
           <div class="field-group">
-            <label for="formation-select">Formation (7-a-side)</label>
+            <label id="formation-label" for="formation-select">Formation (7-a-side)</label>
             <div class="select-wrap">
               <select id="formation-select"></select>
               <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,25 +184,42 @@
               <button type="button" id="num-inc-btn" class="step-btn" aria-label="Increase jersey number">+</button>
             </div>
           </div>
-        </div>
 
-        <div class="kit-row">
-          <label for="kit-color-select">Kit color</label>
-          <div class="kit-controls">
-            <div class="select-wrap kit-select-wrap">
-              <select id="kit-color-select"></select>
+          <div class="field-group">
+            <label for="player-role-select">Player role</label>
+            <div class="select-wrap">
+              <select id="player-role-select">
+                <option value="GK">GK (Goalkeeper)</option>
+                <option value="DEF">DEF (Defender)</option>
+                <option value="MID">MID (Midfielder)</option>
+                <option value="WING">WING (Winger)</option>
+                <option value="FWD">FWD (Forward)</option>
+                <option value="SUB">SUB (Substitute)</option>
+              </select>
               <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </div>
+          </div>
 
-            <button type="button" id="reset-shape-btn" class="btn-pill btn-reset-shape">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-                <polyline points="21 3 21 9 15 9" />
-              </svg>
-              Reset shape
-            </button>
+          <div class="field-group">
+            <label for="kit-color-select">Kit color</label>
+            <div class="kit-controls">
+              <div class="select-wrap kit-select-wrap">
+                <select id="kit-color-select"></select>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+
+              <button type="button" id="reset-shape-btn" class="btn-pill btn-reset-shape">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+                Reset shape
+              </button>
+            </div>
           </div>
         </div>
       </section>
